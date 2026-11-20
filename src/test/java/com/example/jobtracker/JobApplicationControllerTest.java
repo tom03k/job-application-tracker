@@ -297,4 +297,32 @@ public class JobApplicationControllerTest {
                 .andExpect(jsonPath("$.status").value(REJECTED.name()))
                 .andExpect(jsonPath("$.applicationDate").value("2026-10-02"));
     }
+
+    @Test
+    public void getByDateRange_returns200_whenValidDateRangeProvided() throws Exception {
+        JobApplication application = new JobApplication();
+        application.setCompany("Volkswagen");
+        application.setPosition("Software Developer");
+        application.setStatus(REJECTED);
+        application.setId(1L);
+        application.setApplicationDate(LocalDate.of(2026, 10, 2));
+        JobApplicationResponse response = new JobApplicationResponse();
+        response.setId(1L);
+        response.setCompany("Volkswagen");
+        response.setPosition("Software Developer");
+        response.setStatus(REJECTED);
+        response.setApplicationDate(LocalDate.of(2026, 10, 2));
+        Mockito.when(service.getByDateRange(LocalDate.of(2026, 8, 20),
+                LocalDate.of(2026, 10, 5))).thenReturn(List.of(application));
+        Mockito.when(mapper.toResponse(application)).thenReturn(response);
+        mockMvc.perform(get("/applications/date-range").param("from", "2026-08-20")
+                .param("to", "2026-10-05"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(application.getId()))
+                .andExpect(jsonPath("$[0].company").value("Volkswagen"))
+                .andExpect(jsonPath("$[0].position").value("Software Developer"))
+                .andExpect(jsonPath("$[0].status").value(REJECTED.name()))
+                .andExpect(jsonPath("$[0].applicationDate").value("2026-10-02"));
+    }
+
 }

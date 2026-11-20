@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -136,5 +137,13 @@ public class JobApplicationController {
     public ResponseEntity<List<ApplicationStatusStatistic>> getApplicationStatusStatistics() {
         List<ApplicationStatusStatistic> result = applicationService.getApplicationStatusStatistics();
         return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    @GetMapping("/date-range")
+    public ResponseEntity<List<JobApplicationResponse>> getByDateRange(@RequestParam LocalDate from,
+                                                               @RequestParam LocalDate to) {
+        List<JobApplication> applications = applicationService.getByDateRange(from, to);
+        List<JobApplicationResponse> responses = applications.stream().map(mapper::toResponse).toList();
+        return new ResponseEntity<>(responses, HttpStatus.OK);
     }
 }

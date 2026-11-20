@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface JobApplicationRepository extends JpaRepository<JobApplication, Long>,
@@ -51,4 +52,6 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
         GROUP BY j.status
        """)
     List<ApplicationStatusCount> getApplicationStatusCount();
+
+    List<JobApplication> findByApplicationDateBetween (LocalDate from, LocalDate to);
 }

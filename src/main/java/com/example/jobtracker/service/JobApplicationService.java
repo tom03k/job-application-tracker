@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -132,5 +133,9 @@ public class JobApplicationService {
         Specification<JobApplication> spec = JobApplicationSpecification.hasStatus(status)
                                                 .and(JobApplicationSpecification.companyContains(company));
         return applicationRepository.findAll(spec, pageable);
+    }
+
+    public List<JobApplication> getByDateRange(LocalDate from, LocalDate to) {
+        return applicationRepository.findByApplicationDateBetween(from, to);
     }
 }

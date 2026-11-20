@@ -1,8 +1,10 @@
 package com.example.jobtracker;
 
 import com.example.jobtracker.model.JobApplication;
+import com.example.jobtracker.model.dto.JobApplicationResponse;
 import com.example.jobtracker.repository.JobApplicationRepository;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.Page;
@@ -16,6 +18,9 @@ import java.util.Optional;
 import static com.example.jobtracker.model.ApplicationStatus.APPLIED;
 import static com.example.jobtracker.model.ApplicationStatus.REJECTED;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @DataJpaTest
@@ -297,5 +302,18 @@ public class JobApplicationRepositoryTest {
         assertEquals(1, result.getNumberOfElements());
         assertEquals(1, result.getNumber());
         assertEquals(List.of("Samsung"), result.get().map(JobApplication::getCompany).toList());
+    }
+
+    @Test
+    public void findByApplicationDateBetween_returnsEmpty_whenFromIsAfterTo() {
+        JobApplication application = new JobApplication();
+        application.setCompany("Volkswagen");
+        application.setPosition("Software Developer");
+        application.setStatus(REJECTED);
+        application.setApplicationDate(LocalDate.of(2026, 10, 2));
+        repository.save(application);
+        List<JobApplication> result = repository.findByApplicationDateBetween(LocalDate.of(2026, 12, 26),
+                LocalDate.of(2026, 10, 1));
+        assertTrue(result.isEmpty());
     }
 }
