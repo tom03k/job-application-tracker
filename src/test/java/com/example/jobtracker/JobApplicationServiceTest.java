@@ -3,8 +3,10 @@ package com.example.jobtracker;
 import com.example.jobtracker.exception.ApplicationNotFoundException;
 import com.example.jobtracker.model.ApplicationStatus;
 import com.example.jobtracker.model.JobApplication;
+import com.example.jobtracker.model.dto.CompanyApplicationStatistic;
 import com.example.jobtracker.model.dto.JobApplicationPatchRequest;
 import com.example.jobtracker.repository.JobApplicationRepository;
+import com.example.jobtracker.service.CsvExporter;
 import com.example.jobtracker.service.JobApplicationService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -13,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -230,5 +233,62 @@ public class JobApplicationServiceTest {
         List<JobApplication> result = service.getByCompanyAndStatus("Gucci", APPLIED);
         assertEquals(List.of(application1, application2), result);
         Mockito.verify(repository).findByCompanyAndStatus("Gucci", APPLIED);
+    }
+
+    @Test
+    public void getCompanyApplicationStatistic() {
+        JobApplicationRepository repository = Mockito.mock(JobApplicationRepository.class);
+        JobApplicationService service = new JobApplicationService(repository);
+        JobApplication application1 = new JobApplication();
+        application1.setStatus(APPLIED);
+        application1.setCompany("Gucci");
+        application1.setPosition("Software Developer");
+        JobApplication application2 = new JobApplication();
+        application2.setCompany("Amazon");
+        application2.setStatus(APPLIED);
+        application2.setPosition("Junior Developer");
+        JobApplication application3 = new JobApplication();
+        application3.setCompany("Gucci");
+        application3.setStatus(REJECTED);
+        Mockito.when(repository.getCompanyApplicationStatistic()).thenReturn(List.of(
+                new CompanyApplicationStatistic("Gucci", 2L),
+                new CompanyApplicationStatistic("Amazon", 1L)));
+        List<CompanyApplicationStatistic> result = service.getCompanyApplicationStatistic();
+        assertEquals(List.of(
+                new CompanyApplicationStatistic("Gucci", 2L),
+                new CompanyApplicationStatistic("Amazon", 1L)),
+                result);
+        Mockito.verify(repository).getCompanyApplicationStatistic();
+    }
+
+    @Test
+    public void csvExport() {
+        JobApplication application1 = new JobApplication();
+        application1.setId(1L);
+        application1.setStatus(APPLIED);
+        application1.setCompany("Gucci");
+        application1.setPosition("Software Developer");
+        application1.setApplicationDate(LocalDate.of(2026, 11, 5));
+        JobApplication application2 = new JobApplication();
+        application2.setId(2L);
+        application2.setCompany("Amazon");
+        application2.setStatus(APPLIED);
+        application2.setPosition("Junior Developer");
+        application2.setApplicationDate(LocalDate.of(2026, 10, 8));
+        JobApplication application3 = new JobApplication();
+        application3.setId(3L);
+        application3.setCompany("Gucci");
+        application3.setPosition("Java Engineer");
+        application3.setStatus(REJECTED);
+        application3.setApplicationDate(LocalDate.of(2026, 12, 5));
+        CsvExporter csvExporter = new CsvExporter();
+        String result = csvExporter.export(List.of(application1, application2, application3));
+        String expected = """
+                id,company,position,status,applicationDate
+                1,Gucci,Software Developer,APPLIED,2026-11-05
+                2,Amazon,Junior Developer,APPLIED,2026-10-08
+                3,Gucci,Java Engineer,REJECTED,2026-12-05
+                """;
+        assertEquals(expected, result);
     }
 }

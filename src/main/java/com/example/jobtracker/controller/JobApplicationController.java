@@ -8,8 +8,7 @@ import com.example.jobtracker.service.JobApplicationService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -145,5 +144,29 @@ public class JobApplicationController {
         List<JobApplication> applications = applicationService.getByDateRange(from, to);
         List<JobApplicationResponse> responses = applications.stream().map(mapper::toResponse).toList();
         return new ResponseEntity<>(responses, HttpStatus.OK);
+    }
+
+    @GetMapping("/date/{date}")
+    public ResponseEntity<List<JobApplicationResponse>> getByApplicationDate(@PathVariable LocalDate date) {
+        List<JobApplication> applications = applicationService.getByApplicationDate(date);
+        List<JobApplicationResponse> responses = applications.stream().map(mapper::toResponse).toList();
+        return new ResponseEntity<>(responses, HttpStatus.OK);
+    }
+
+    @GetMapping("/company-statistics")
+    public ResponseEntity<List<CompanyApplicationStatistic>> getCompanyApplicationStatistics() {
+        List<CompanyApplicationStatistic> result = applicationService.getCompanyApplicationStatistic();
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    @GetMapping("/csv-export")
+    public ResponseEntity<String> getCsvExport() {
+        String result = applicationService.getCsvExport();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType("text/csv"));
+        headers.setContentDisposition(ContentDisposition.attachment().filename("applications.csv").build());
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(result);
     }
 }

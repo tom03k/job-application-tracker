@@ -3,6 +3,7 @@ package com.example.jobtracker.repository;
 import com.example.jobtracker.model.ApplicationStatus;
 import com.example.jobtracker.model.JobApplication;
 import com.example.jobtracker.model.dto.ApplicationStatusCount;
+import com.example.jobtracker.model.dto.CompanyApplicationStatistic;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,6 +21,7 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     Page<JobApplication> findByStatus(ApplicationStatus status, Pageable pageable);
     List<JobApplication> findByCompanyAndStatus(String company, ApplicationStatus status);
     List<JobApplication> findByStatusOrderByCompanyAsc(ApplicationStatus status);
+    List<JobApplication> findByApplicationDate(LocalDate date);
 
     @Query("""
         SELECT j FROM JobApplication j
@@ -54,4 +56,13 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     List<ApplicationStatusCount> getApplicationStatusCount();
 
     List<JobApplication> findByApplicationDateBetween (LocalDate from, LocalDate to);
+
+    @Query("""
+    SELECT NEW com.example.jobtracker.model.dto.CompanyApplicationStatistic(
+        j.company, COUNT(j))
+        FROM JobApplication j
+        GROUP BY j.company
+        ORDER BY COUNT(j) DESC
+    """)
+    List<CompanyApplicationStatistic> getCompanyApplicationStatistic();
 }

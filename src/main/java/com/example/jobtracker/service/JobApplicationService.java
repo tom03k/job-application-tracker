@@ -3,6 +3,7 @@ package com.example.jobtracker.service;
 import com.example.jobtracker.exception.ApplicationNotFoundException;
 import com.example.jobtracker.model.dto.ApplicationStatusCount;
 import com.example.jobtracker.model.dto.ApplicationStatusStatistic;
+import com.example.jobtracker.model.dto.CompanyApplicationStatistic;
 import com.example.jobtracker.model.dto.JobApplicationPatchRequest;
 import com.example.jobtracker.model.ApplicationStatus;
 import com.example.jobtracker.model.JobApplication;
@@ -137,5 +138,19 @@ public class JobApplicationService {
 
     public List<JobApplication> getByDateRange(LocalDate from, LocalDate to) {
         return applicationRepository.findByApplicationDateBetween(from, to);
+    }
+
+    public List<JobApplication> getByApplicationDate(LocalDate date) {
+        return applicationRepository.findByApplicationDate(date);
+    }
+
+    public List<CompanyApplicationStatistic> getCompanyApplicationStatistic() {
+        return applicationRepository.getCompanyApplicationStatistic();
+    }
+
+    public String getCsvExport() {
+        List<JobApplication> applications = applicationRepository.findAll();
+        CsvExporter csvExporter = new CsvExporter();
+        return csvExporter.export(applications);
     }
 }

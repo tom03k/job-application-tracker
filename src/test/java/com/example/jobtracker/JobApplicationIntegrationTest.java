@@ -256,4 +256,33 @@ public class JobApplicationIntegrationTest {
                 .andExpect(jsonPath("$.content.length()").value(1))
                 .andExpect(jsonPath("$.content[0].company").value(application3.getCompany()));
     }
+
+    @Test
+    public void getByApplicationDate_returns200_whenApplicationsExist() throws Exception {
+        JobApplication application = new JobApplication();
+        application.setPosition("Junior Developer");
+        application.setCompany("Samsung");
+        application.setStatus(REJECTED);
+        application.setApplicationDate(LocalDate.of(2026, 10, 7));
+        JobApplication savedApplication = repository.save(application);
+
+        JobApplication application2 = new JobApplication();
+        application2.setPosition("Junior Java Developer");
+        application2.setCompany("EA");
+        application2.setStatus(APPLIED);
+        application2.setApplicationDate(LocalDate.of(2026, 10, 7));
+        JobApplication savedApplication2 = repository.save(application2);
+
+        JobApplication application3 = new JobApplication();
+        application3.setPosition("Junior Java Engineer");
+        application3.setCompany("BYD");
+        application3.setStatus(REJECTED);
+        application3.setApplicationDate(LocalDate.of(2026, 10, 9));
+        JobApplication savedApplication3 = repository.save(application3);
+
+        mockMvc.perform(get("/applications/date/{date}", "2026-10-07"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
 }

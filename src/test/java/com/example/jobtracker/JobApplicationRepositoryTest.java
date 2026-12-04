@@ -1,8 +1,10 @@
 package com.example.jobtracker;
 
 import com.example.jobtracker.model.JobApplication;
+import com.example.jobtracker.model.dto.CompanyApplicationStatistic;
 import com.example.jobtracker.model.dto.JobApplicationResponse;
 import com.example.jobtracker.repository.JobApplicationRepository;
+import com.example.jobtracker.service.JobApplicationService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -315,5 +317,32 @@ public class JobApplicationRepositoryTest {
         List<JobApplication> result = repository.findByApplicationDateBetween(LocalDate.of(2026, 12, 26),
                 LocalDate.of(2026, 10, 1));
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void getCompanyApplicationStatistic() {
+        JobApplication application1 = new JobApplication();
+        application1.setStatus(APPLIED);
+        application1.setCompany("Gucci");
+        application1.setPosition("Software Developer");
+        application1.setApplicationDate(LocalDate.of(2026, 11, 5));
+        repository.save(application1);
+        JobApplication application2 = new JobApplication();
+        application2.setCompany("Amazon");
+        application2.setStatus(APPLIED);
+        application2.setPosition("Junior Developer");
+        application2.setApplicationDate(LocalDate.of(2026, 10, 8));
+        repository.save(application2);
+        JobApplication application3 = new JobApplication();
+        application3.setCompany("Gucci");
+        application3.setStatus(REJECTED);
+        application3.setPosition("Java Engineer");
+        application3.setApplicationDate(LocalDate.of(2026, 12, 5));
+        repository.save(application3);
+        List<CompanyApplicationStatistic> result = repository.getCompanyApplicationStatistic();
+        assertEquals(List.of(
+                        new CompanyApplicationStatistic("Gucci", 2L),
+                        new CompanyApplicationStatistic("Amazon", 1L)),
+                result);
     }
 }
